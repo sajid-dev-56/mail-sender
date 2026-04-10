@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Message #{{ message.id }}</h2>
+      <span class="status status-{{ message.status }}">{{ message.status }}</span>
+    </div>
+    <div class="message-grid">
+      <div>
+        <h3>Incoming</h3>
+        <p><strong>Channel:</strong> {{ message.channel }}</p>
+        <p><strong>Sender:</strong> {{ message.sender }}</p>
+        <p><strong>Subject:</strong> {{ message.subject }}</p>
+        <p><strong>Received:</strong> {{ message.received_at }}</p>
+        <div class="message-body">
+          {{ message.body }}
+        </div>
+      </div>
+      <div>
+        <h3>Draft Reply</h3>
+        <form action="{{ url_for('save_draft', message_id=message.id) }}" method="post">
+          <textarea name="draft_text" rows="12" id="draft-text">{{ message.draft_text }}</textarea>
+          <div class="draft-meta">
+            <span>Last saved: {{ message.updated_at }}</span>
+            <span id="draft-count">0</span>
+          </div>
+          <div class="button-row">
+            <button class="button" type="submit">Save Draft</button>
+          </div>
+        </form>
+        <form action="{{ url_for('approve_message', message_id=message.id) }}" method="post">
+          <button
+            class="button primary"
+            type="submit"
+            {% if message.status not in ['new', 'draft', 'failed'] %}disabled{% endif %}
+            onclick="return confirm('Send this reply now?');"
+          >
+            Approve & Send
+          </button>
+        </form>
+        <form action="{{ url_for('reject_message', message_id=message.id) }}" method="post">
+          <button
+            class="button ghost"
+            type="submit"
+            {% if message.status in ['sent', 'rejected'] %}disabled{% endif %}
+            onclick="return confirm('Reject this message?');"
+          >
+            Reject
+          </button>
+        </form>
+        {% if message.status in ['sent', 'rejected'] %}
+          <p class="hint">This message is already {{ message.status }}.</p>
+        {% endif %}
+        {% if message.last_error %}
+          <p class="error">{{ message.last_error }}</p>
+        {% endif %}
+      </div>
+      <div class="preview-card">
+        <h3>Outgoing Preview</h3>
+        <p><strong>To:</strong> {{ message.sender }}</p>
+        <p><strong>Subject:</strong> {{ message.subject }}</p>
+        <div class="preview-body" id="draft-preview"></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const draftInput = document.getElementById("draft-text");
+    const draftCount = document.getElementById("draft-count");
+    const draftPreview = document.getElementById("draft-preview");
+
+    const updateDraftMeta = () => {
+      const value = draftInput.value || "";
+      draftCount.textContent = `${value.length} chars`;
+      draftPreview.textContent = value || "No draft content yet.";
+    };
+
+    draftInput.addEventListener("input", updateDraftMeta);
+    updateDraftMeta();
+  </script>
+{% endblock %}

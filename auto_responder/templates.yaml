@@ -1,0 +1,32 @@
+templates:
+  - id: gmail_default
+    channel: gmail
+    language: mix
+    is_default: true
+    reply: |
+      Assalam o alaikum {sender},
+
+      Shukriya aapke email ka. Hamari team aapko jaldi reply karegi.
+
+      -- Auto Reply
+
+  - id: gmail_pricing
+    channel: gmail
+    subject_keywords: ["pricing", "price", "rates"]
+    reply: |
+      Hello {sender},
+
+      Thanks for reaching out about pricing. Please share your requirements and we will send a detailed quote.
+
+      -- Auto Reply
+
+  - id: whatsapp_default
+    channel: whatsapp
+    language: mix
+    is_default: true
+    reply: |
+      Salam {sender},
+
+      Shukriya aapke message ka. Ham jaldi reply karte hain.
+
+      -- Auto Reply

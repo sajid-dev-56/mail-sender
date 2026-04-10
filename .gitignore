@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+*.db
+auto_responder/credentials.json
+auto_responder/token.json
+auto_responder/auto_responder.db
+auto_responder/.env

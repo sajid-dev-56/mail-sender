@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Message Queue</h2>
+      <div class="panel-meta">
+        <p class="hint">Open a message, edit the draft, then approve to send.</p>
+      </div>
+    </div>
+    <div class="filter-row">
+      <a class="filter-chip {% if not status %}active{% endif %}" href="{{ url_for('dashboard') }}">All</a>
+      <a class="filter-chip {% if status == 'new' %}active{% endif %}" href="{{ url_for('dashboard') }}?status=new">New</a>
+      <a class="filter-chip {% if status == 'draft' %}active{% endif %}" href="{{ url_for('dashboard') }}?status=draft">Draft</a>
+      <a class="filter-chip {% if status == 'failed' %}active{% endif %}" href="{{ url_for('dashboard') }}?status=failed">Failed</a>
+      <a class="filter-chip {% if status == 'sent' %}active{% endif %}" href="{{ url_for('dashboard') }}?status=sent">Sent</a>
+      <a class="filter-chip {% if status == 'rejected' %}active{% endif %}" href="{{ url_for('dashboard') }}?status=rejected">Rejected</a>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Channel</th>
+          <th>Sender</th>
+          <th>Subject</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for message in messages %}
+          <tr>
+            <td><a href="{{ url_for('message_detail', message_id=message.id) }}">#{{ message.id }}</a></td>
+            <td>{{ message.channel }}</td>
+            <td>{{ message.sender }}</td>
+            <td>{{ message.subject }}</td>
+            <td>
+              <span class="status status-{{ message.status }}">{{ message.status }}</span>
+              {% if message.last_error %}
+                <div class="subtle">{{ message.last_error }}</div>
+              {% endif %}
+            </td>
+            <td>{{ message.updated_at }}</td>
+            <td class="table-actions">
+              <a class="button small" href="{{ url_for('message_detail', message_id=message.id) }}">Open</a>
+              {% if message.status in ['new', 'draft', 'failed'] %}
+                <form action="{{ url_for('approve_message', message_id=message.id) }}" method="post">
+                  <button class="button small primary" type="submit" onclick="return confirm('Send this reply now?');">Approve</button>
+                </form>
+                <form action="{{ url_for('reject_message', message_id=message.id) }}" method="post">
+                  <button class="button small ghost" type="submit" onclick="return confirm('Reject this message?');">Reject</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="empty">No messages yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}
